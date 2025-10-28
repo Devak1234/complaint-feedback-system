@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analytics - Complaint Management System</title>
+  <link rel="stylesheet" href="/project2/assets/dashboard.css" />
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <nav class="top-nav">
+    <div class="title">Complaint Management System</div>
+    <div class="user-info">
+      <span class="user-name" id="userName">Loading...</span>
+      <button id="logoutBtn" class="logout-btn">Logout</button>
+    </div>
+  </nav>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h3>Admin Panel</h3>
+    </div>
+    <nav class="sidebar-nav">
+      <ul>
+        <li><a href="/project2/frontend/admin/dashboard.html"><span class="icon">📊</span> Dashboard</a></li>
+        <li><a href="/project2/frontend/admin/all-complaints.html"><span class="icon">📝</span> All Complaints</a></li>
+        <li><a href="/project2/frontend/admin/analytics.html" class="active"><span class="icon">📊</span> Analytics</a></li>
+        <li><a href="/project2/frontend/admin/manage-users.html"><span class="icon">👥</span> Manage Users</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="page-header">
+      <h1>System Analytics</h1>
+      <p>Comprehensive statistics and insights for the complaint management system</p>
+    </div>
+
+    <!-- Key Metrics -->
+    <section class="stats-cards">
+      <div class="stat-card">
+        <div class="icon">📊</div>
+        <h3 id="totalComplaints">0</h3>
+        <p>Total Complaints</p>
+      </div>
+      <div class="stat-card">
+        <div class="icon">⏳</div>
+        <h3 id="pendingComplaints">0</h3>
+        <p>Pending</p>
+      </div>
+      <div class="stat-card">
+        <div class="icon">🔄</div>
+        <h3 id="inProgressComplaints">0</h3>
+        <p>In Progress</p>
+      </div>
+      <div class="stat-card">
+        <div class="icon">✅</div>
+        <h3 id="resolvedComplaints">0</h3>
+        <p>Resolved</p>
+      </div>
+      <div class="stat-card">
+        <div class="icon">👥</div>
+        <h3 id="totalUsers">0</h3>
+        <p>Total Users</p>
+      </div>
+      <div class="stat-card">
+        <div class="icon">⭐</div>
+        <h3 id="totalFeedback">0</h3>
+        <p>Feedback Entries</p>
+      </div>
+    </section>
+
+    <!-- Charts Section -->
+    <section class="section">
+      <div class="section-header">
+        <h2>Data Visualization</h2>
+      </div>
+      <div class="analytics-grid">
+        <div class="chart-card">
+          <h3>Complaints by Status</h3>
+          <div class="chart-placeholder">
+            <div class="chart-bar">
+              <div class="bar pending" style="height: 60%">Pending (60%)</div>
+              <div class="bar in-progress" style="height: 25%">In Progress (25%)</div>
+              <div class="bar resolved" style="height: 15%">Resolved (15%)</div>
+            </div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <h3>Complaints by Category</h3>
+          <div class="chart-placeholder">
+            <div class="chart-bar">
+              <div class="bar academic" style="height: 40%">Academic (40%)</div>
+              <div class="bar infrastructure" style="height: 35%">Infrastructure (35%)</div>
+              <div class="bar health" style="height: 15%">Health (15%)</div>
+              <div class="bar other" style="height: 10%">Other (10%)</div>
+            </div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <h3>Top Faculty Performance</h3>
+          <div id="facultyRatings">
+            <!-- Dynamically loaded -->
+          </div>
+        </div>
+        <div class="chart-card">
+          <h3>Recent Activity</h3>
+          <div id="recentActivity">
+            <!-- Dynamically loaded -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Export Section -->
+    <section class="section">
+      <div class="section-header">
+        <h2>Export Reports</h2>
+      </div>
+      <div class="export-options">
+        <button class="export-btn" onclick="exportComplaints()">Export Complaints CSV</button>
+        <button class="export-btn" onclick="exportFeedback()">Export Feedback CSV</button>
+        <button class="export-btn" onclick="exportUsers()">Export Users CSV</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script src="/project2/assets/main.js"></script>
+  <script>
+    ensureAuthOrRedirect('admin');
+    loadAdminProfile();
+
+    // Load analytics data
+    async function loadAnalytics(){
+      const res = await fetch(`${API.analytics}`);
+      const j = await res.json();
+      if (!j.ok) return;
+
+      // Update metrics
+      const statusMap = Object.fromEntries(j.data.statusCounts.map(s=>[s.status,s.total]));
+      document.getElementById('totalComplaints').innerText = Object.values(statusMap).reduce((a,b)=>a+b,0);
+      document.getElementById('pendingComplaints').innerText = (statusMap['Pending']||0);
+      document.getElementById('inProgressComplaints').innerText = (statusMap['In Progress']||0);
+      document.getElementById('resolvedComplaints').innerText = (statusMap['Resolved']||0);
+
+      // Load additional stats
+      loadUserCount();
+      loadFeedbackCount();
+      loadFacultyRatings(j.data.ratings);
+    }
+
+    async function loadUserCount(){
+      // This would need a new backend endpoint for user counts
+      // For now, showing placeholder
+      document.getElementById('totalUsers').innerText = '150'; // Placeholder
+    }
+
+    async function loadFeedbackCount(){
+      const res = await fetch(`${API.feedback}?action=count`);
+      const j = await res.json();
+      document.getElementById('totalFeedback').innerText = j.ok ? j.data.count : 0;
+    }
+
+    function loadFacultyRatings(ratings){
+      const container = document.getElementById('facultyRatings');
+      if (!container || !ratings) return;
+
+      container.innerHTML = '';
+      ratings.slice(0, 5).forEach(rating => {
+        const div = document.createElement('div');
+        div.className = 'rating-item';
+        div.innerHTML = `
+          <div class="faculty-name">${rating.faculty_name || 'Unknown'}</div>
+          <div class="rating-score">${rating.avg_rating ? rating.avg_rating.toFixed(1) : 'N/A'} ⭐</div>
+          <div class="rating-count">(${rating.total} reviews)</div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    // Export functions
+    function exportComplaints(){
+      window.open(`${API.export}?type=complaints`, '_blank');
+    }
+
+    function exportFeedback(){
+      window.open(`${API.export}?type=feedback`, '_blank');
+    }
+
+    function exportUsers(){
+      // This would need a new backend endpoint
+      toast('User export feature coming soon', true);
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      loadAnalytics();
+    });
+  </script>
+
+  <style>
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .chart-card {
+      background: var(--bg-white);
+      border-radius: var(--border-radius-large);
+      padding: 2rem;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(91, 75, 219, 0.1);
+    }
+
+    .chart-card h3 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      color: var(--text-primary);
+    }
+
+    .chart-placeholder {
+      height: 200px;
+      display: flex;
+      align-items: end;
+      justify-content: center;
+    }
+
+    .chart-bar {
+      display: flex;
+      align-items: end;
+      gap: 1rem;
+      width: 100%;
+    }
+
+    .bar {
+      flex: 1;
+      background: var(--primary-gradient);
+      border-radius: 4px 4px 0 0;
+      display: flex;
+      align-items: end;
+      justify-content: center;
+      padding: 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: white;
+      min-height: 20px;
+    }
+
+    .bar.pending { background: #fbbf24; }
+    .bar.in-progress { background: #3b82f6; }
+    .bar.resolved { background: #10b981; }
+    .bar.academic { background: #8b5cf6; }
+    .bar.infrastructure { background: #f59e0b; }
+    .bar.health { background: #ef4444; }
+    .bar.other { background: #6b7280; }
+
+    .rating-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .rating-item:last-child {
+      border-bottom: none;
+    }
+
+    .faculty-name {
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .rating-score {
+      font-weight: 600;
+      color: var(--accent-color);
+    }
+
+    .rating-count {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .export-options {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .export-btn {
+      background: var(--secondary-gradient);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: var(--border-radius);
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .export-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-medium);
+    }
+
+    @media (max-width: 768px) {
+      .analytics-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .export-options {
+        flex-direction: column;
+      }
+
+      .export-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</body>
+</html>

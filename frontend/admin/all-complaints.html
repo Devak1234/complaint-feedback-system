@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All Complaints - Complaint Management System</title>
+  <link rel="stylesheet" href="/project2/assets/dashboard.css" />
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <nav class="top-nav">
+    <div class="title">Complaint Management System</div>
+    <div class="user-info">
+      <span class="user-name" id="userName">Loading...</span>
+      <button id="logoutBtn" class="logout-btn">Logout</button>
+    </div>
+  </nav>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h3>Admin Panel</h3>
+    </div>
+    <nav class="sidebar-nav">
+      <ul>
+        <li><a href="/project2/frontend/admin/dashboard.html"><span class="icon">📊</span> Dashboard</a></li>
+        <li><a href="/project2/frontend/admin/all-complaints.html" class="active"><span class="icon">📝</span> All Complaints</a></li>
+        <li><a href="/project2/frontend/admin/analytics.html"><span class="icon">📊</span> Analytics</a></li>
+        <li><a href="/project2/frontend/admin/manage-users.html"><span class="icon">👥</span> Manage Users</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="page-header">
+      <h1>All Complaints</h1>
+      <p>Manage and oversee all complaints in the system</p>
+    </div>
+
+    <div class="filters-section">
+      <div class="filter-group">
+        <label for="filterStatus">Status:</label>
+        <select id="filterStatus">
+          <option value="">All</option>
+          <option value="Pending">Pending</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Resolved">Resolved</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filterCategory">Category:</label>
+        <select id="filterCategory">
+          <option value="">All Categories</option>
+          <option value="Academic">Academic</option>
+          <option value="Infrastructure">Infrastructure</option>
+          <option value="Health">Health</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="search-group">
+        <input type="text" id="searchInput" placeholder="Search complaints..." />
+      </div>
+      <div class="export-group">
+        <button class="export-btn" onclick="exportComplaints()">Export CSV</button>
+      </div>
+    </div>
+
+    <div class="complaints-section">
+      <div class="table-container">
+        <table id="complaintsTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Student</th>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th>Assigned To</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Sample data for design -->
+            <tr>
+              <td>1</td>
+              <td>John Doe</td>
+              <td>Lecture Hall AC Not Working</td>
+              <td>Infrastructure</td>
+              <td><span class="status pending">Pending</span></td>
+              <td>Dr. Smith</td>
+              <td>2023-10-01</td>
+              <td><button class="action-btn">Manage</button></td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>Jane Smith</td>
+              <td>Library Book Issue</td>
+              <td>Academic</td>
+              <td><span class="status resolved">Resolved</span></td>
+              <td>Prof. Johnson</td>
+              <td>2023-09-15</td>
+              <td><button class="action-btn">Manage</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Update Status Modal -->
+    <div id="updateModal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Manage Complaint</h3>
+          <button class="close-btn">&times;</button>
+        </div>
+        <form id="updateForm">
+          <input type="hidden" id="complaintId" name="id" />
+          <div class="form-group">
+            <label for="updateStatus">Status:</label>
+            <select id="updateStatus" name="status" required>
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="assignFaculty">Assign to Faculty:</label>
+            <select id="assignFaculty" name="assigned_faculty_id">
+              <option value="">Select Faculty</option>
+              <option value="1">Dr. A. Kumar</option>
+              <option value="2">Prof. B. Sharma</option>
+              <option value="3">Ms. C. Verma</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="updateNote">Admin Note:</label>
+            <textarea id="updateNote" name="note" rows="4" placeholder="Add admin notes..."></textarea>
+          </div>
+          <button type="submit" class="submit-btn">Update Complaint</button>
+        </form>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script src="/project2/assets/main.js"></script>
+  <script>
+    ensureAuthOrRedirect('admin');
+    loadAdminProfile();
+
+    // Load all complaints
+    async function loadAllComplaints(){
+      const res = await fetch(`${API.complaints}?action=list`);
+      const j = await res.json();
+      if (!j.ok) return;
+      allComplaints = j.data.complaints;
+      renderComplaints(allComplaints);
+    }
+
+    // Render complaints with admin actions
+    function renderComplaints(complaints){
+      const tbody = document.querySelector('#complaintsTable tbody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      complaints.forEach(c=>{
+        const tr = document.createElement('tr');
+        const statusClass = c.status === 'Resolved' ? 'resolved' : (c.status === 'In Progress' ? 'in-progress' : 'pending');
+        tr.innerHTML = `
+          <td>${c.id}</td>
+          <td>${c.student_name || 'Anonymous'}</td>
+          <td>${c.title}</td>
+          <td>${c.category}</td>
+          <td><span class="status ${statusClass}">${c.status}</span></td>
+          <td>${c.assigned_faculty_name || 'Unassigned'}</td>
+          <td>${new Date(c.created_at).toLocaleDateString()}</td>
+          <td><button class="action-btn" onclick="openUpdateModal(${c.id})">Manage</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Modal functions
+    function openUpdateModal(complaintId){
+      document.getElementById('complaintId').value = complaintId;
+      document.getElementById('updateModal').classList.remove('hidden');
+    }
+
+    function closeModal(){
+      document.getElementById('updateModal').classList.add('hidden');
+    }
+
+    // Update complaint
+    document.getElementById('updateForm').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const res = await fetch(`${API.complaints}?action=update`, {
+        method: 'POST',
+        body: formData
+      });
+      const j = await res.json();
+      if (j.ok) {
+        toast('Complaint updated successfully');
+        closeModal();
+        loadAllComplaints();
+      } else {
+        toast(j.message || 'Update failed', true);
+      }
+    });
+
+    // Export function
+    function exportComplaints(){
+      window.open(`${API.export}?type=complaints`, '_blank');
+    }
+
+    // Event listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      loadAllComplaints();
+
+      document.querySelector('.close-btn').addEventListener('click', closeModal);
+      document.getElementById('updateModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeModal();
+      });
+
+      // Filter functionality
+      document.getElementById('filterStatus').addEventListener('change', filterComplaints);
+      document.getElementById('filterCategory').addEventListener('change', filterComplaints);
+      document.getElementById('searchInput').addEventListener('input', filterComplaints);
+    });
+
+    function filterComplaints(){
+      const statusFilter = document.getElementById('filterStatus').value;
+      const categoryFilter = document.getElementById('filterCategory').value;
+      const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+      let filtered = allComplaints.filter(c => {
+        const matchesStatus = !statusFilter || c.status === statusFilter;
+        const matchesCategory = !categoryFilter || c.category === categoryFilter;
+        const matchesSearch = !searchTerm ||
+          c.title.toLowerCase().includes(searchTerm) ||
+          (c.student_name && c.student_name.toLowerCase().includes(searchTerm)) ||
+          c.category.toLowerCase().includes(searchTerm);
+        return matchesStatus && matchesCategory && matchesSearch;
+      });
+
+      renderComplaints(filtered);
+    }
+  </script>
+</body>
+</html>

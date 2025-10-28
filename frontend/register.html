@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register - CMS</title>
+  <link rel="stylesheet" href="/project2/assets/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { background: linear-gradient(135deg, #f5f7ff 0%, #e8f2ff 100%); min-height: 100vh; }
+    .auth-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); }
+    .role-section { border: 2px solid #e0e7ff; background: #fefefe; }
+    .role-title { color: #6366f1; font-size: 16px; }
+    .btn.primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3); }
+    .btn.primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4); }
+    input, select { background: #ffffff; border: 2px solid #e5e7eb; transition: all 0.3s ease; }
+    input:focus, select:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1); background: #fefefe; }
+    label { font-weight: 500; color: #374151; }
+    .form { gap: 20px; }
+    .grid { gap: 16px; }
+    @media (max-width: 768px) { .auth-card { margin: 20px auto; padding: 24px; } .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast hidden"></div>
+  <main class="auth-card">
+    <h2 class="auth-title">Create Your Account</h2>
+    <p class="auth-sub">Join our complaint management system today</p>
+    <form id="registerForm" class="form" novalidate>
+      <label>Register As
+        <select name="role" id="role" required>
+          <option value="">Select Role</option>
+          <option value="student">Student</option>
+          <option value="faculty">Faculty</option>
+          <option value="admin">Admin</option>
+        </select>
+      </label>
+      <div class="grid">
+        <label>Full Name
+          <input type="text" name="name" placeholder="Enter your full name" required />
+        </label>
+        <label>Email Address
+          <input type="email" name="email" placeholder="Enter your email address" required />
+        </label>
+      </div>
+      <div class="role-fields">
+        <div class="role-student role-section hidden">
+          <h3 class="role-title">📚 Student Information</h3>
+          <div class="grid">
+            <label>Roll Number
+              <input name="roll_no" placeholder="Enter your roll number" />
+            </label>
+            <label>Department
+              <input name="student_department" placeholder="Enter your department" />
+            </label>
+          </div>
+          <label>Year Level
+            <input name="year_level" placeholder="e.g., 1, 2, 3, 4" />
+          </label>
+        </div>
+        <div class="role-faculty role-section hidden">
+          <h3 class="role-title">👨‍🏫 Faculty Information</h3>
+          <div class="grid">
+            <label>Employee Number
+              <input name="employee_no" placeholder="Enter your employee number" />
+            </label>
+            <label>Department
+              <input name="faculty_department" placeholder="Enter your department" />
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="grid">
+        <label>Password
+          <input type="password" name="password" id="password" placeholder="Create a strong password" minlength="6" required />
+        </label>
+        <label>Confirm Password
+          <input type="password" name="confirm_password" id="confirm_password" placeholder="Confirm your password" minlength="6" required />
+        </label>
+      </div>
+      <button class="btn primary" type="submit">Create Account</button>
+      <p class="muted" style="text-align:center">Already have an account? <a href="login.html">Sign In</a></p>
+    </form>
+  </main>
+  <script src="/project2/assets/main.js"></script>
+</body>
+</html>
+
+

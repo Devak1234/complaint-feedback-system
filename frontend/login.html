@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - CMS</title>
+  <link rel="stylesheet" href="/project2/assets/styles.css" />
+</head>
+<body>
+  <div id="toast" class="toast hidden"></div>
+  <main class="auth-card">
+    <h2 class="auth-title">Welcome Back</h2>
+    <p class="auth-sub">Sign in to access your dashboard</p>
+    <form id="loginForm" class="form">
+      <label>Role
+        <select name="role" required>
+          <option value="">Select Role</option>
+          <option value="student">Student</option>
+          <option value="faculty">Faculty</option>
+          <option value="admin">Admin</option>
+        </select>
+      </label>
+      <label>Email
+        <input type="email" name="email" required />
+      </label>
+      <label>Password
+        <input type="password" name="password" minlength="6" required />
+      </label>
+      <button class="btn primary" type="submit">Sign In</button>
+      <p class="muted" style="text-align:center"><a href="#">Forgot Password?</a></p>
+      <p class="muted" style="text-align:center">No account? <a href="register.html">Create one</a></p>
+    </form>
+  </main>
+  <script src="/project2/assets/main.js"></script>
+</body>
+</html>
+
+

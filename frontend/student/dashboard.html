@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard - Complaint Management System</title>
+  <link rel="stylesheet" href="/project2/assets/dashboard.css" />
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <nav class="top-nav">
+    <div class="title">Complaint Management System</div>
+    <div class="user-info">
+      <span class="user-name" id="userName">Loading...</span>
+      <!-- <button id="logoutBtn" class="logout-btn">Logout</button> -->
+       <a href="/project2/logout.php" id="logoutBtn" class="logout-btn">Logout</a>
+    </div>
+  </nav>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h3>Student Dashboard</h3>
+    </div>
+    <ul class="sidebar-nav">
+      <li><a href="#" class="active"><span class="icon">🏠</span> Dashboard</a></li>
+      <li><a href="complaints.html"><span class="icon">📋</span> My Complaints</a></li>
+      <li><a href="feedback.html"><span class="icon">⭐</span> Give Feedback</a></li>
+    </ul>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <h2>Welcome to Your Dashboard</h2>
+
+    <!-- Statistics Cards -->
+    <section class="stats-cards">
+      <div class="stat-card">
+        <div class="icon">📊</div>
+        <h3 id="metricTotal">0</h3>
+        <p>Total Complaints</p>
+      </div>
+      <div class="stat-card">
+        <div class="icon">⏳</div>
+        <h3 id="metricOpen">0</h3>
+        <p>Open</p>
+      </div>
+      <div class="stat-card">
+        <div class="icon">✅</div>
+        <h3 id="metricResolved">0</h3>
+        <p>Resolved</p>
+      </div>
+      <div class="stat-card">
+        <div class="icon">💬</div>
+        <h3 id="metricFeedback">0</h3>
+        <p>Feedback Given</p>
+      </div>
+    </section>
+
+    <!-- Recent Complaints -->
+    <section class="section recent-complaints">
+      <div class="section-header">
+        <h3>Recent Complaints</h3>
+        <a href="complaints.html" class="view-all">View All</a>
+      </div>
+      <div class="complaints-grid" id="recentComplaints">
+        <!-- Dynamically loaded -->
+      </div>
+    </section>
+
+    <!-- Quick Actions -->
+    <section class="section quick-actions">
+      <div class="section-header">
+        <h3>Quick Actions</h3>
+      </div>
+      <div class="actions-grid">
+        <a href="complaints.html" class="action-card">
+          <span class="icon">📝</span>
+          <div class="content">
+            <h4>Submit New Complaint</h4>
+            <p>Report an issue quickly</p>
+          </div>
+        </a>
+        <a href="feedback.html" class="action-card">
+          <span class="icon">⭐</span>
+          <div class="content">
+            <h4>Give Faculty Feedback</h4>
+            <p>Share your thoughts</p>
+          </div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script src="/project2/assets/main.js"></script>
+  <script>
+    ensureAuthOrRedirect('student');
+    loadStudentAnalytics();
+    loadStudentProfile();
+    loadRecentComplaints();
+  </script>
+</body>
+</html>
+
+

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>View Feedback - Complaint Management System</title>
+  <link rel="stylesheet" href="/project2/assets/dashboard.css" />
+  <style>
+    /* Feedback-specific enhancements for faculty view */
+    .feedback-history {
+      margin-bottom: 3rem;
+    }
+
+    .feedback-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .feedback-card {
+      background: var(--bg-white);
+      border-radius: var(--border-radius-large);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-soft);
+      transition: var(--transition);
+      border: 1px solid rgba(91, 75, 219, 0.1);
+      position: relative;
+    }
+
+    .feedback-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-medium);
+    }
+
+    .feedback-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1rem;
+    }
+
+    .feedback-course {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .feedback-rating {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .rating-stars {
+      display: flex;
+      gap: 0.25rem;
+    }
+
+    .star {
+      color: #fbbf24;
+      font-size: 1.2rem;
+    }
+
+    .star.empty {
+      color: #e5e7eb;
+    }
+
+    .rating-label {
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .feedback-comment {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.5;
+      margin-bottom: 1rem;
+    }
+
+    .feedback-student {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      font-style: italic;
+    }
+
+    .feedback-date {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      text-align: right;
+    }
+
+    .feedback-empty {
+      text-align: center;
+      padding: 3rem;
+      color: var(--text-secondary);
+    }
+
+    .feedback-empty .icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+
+    /* Filters enhancement */
+    .filters-section {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      align-items: end;
+      background: var(--bg-white);
+      padding: 1.5rem;
+      border-radius: var(--border-radius-large);
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(91, 75, 219, 0.1);
+    }
+
+    .filter-group,
+    .search-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .filter-group label,
+    .search-group label {
+      font-weight: 500;
+      color: var(--text-primary);
+      font-size: 0.9rem;
+    }
+
+    .filter-group select,
+    .search-group input {
+      padding: 0.75rem;
+      border: 2px solid #e2e8f0;
+      border-radius: var(--border-radius);
+      font-size: 1rem;
+      min-width: 150px;
+      transition: var(--transition);
+    }
+
+    .filter-group select:focus,
+    .search-group input:focus {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px rgba(91, 75, 219, 0.1);
+    }
+
+    .search-group input {
+      min-width: 250px;
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+      .feedback-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .filters-section {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: stretch;
+      }
+
+      .filter-group,
+      .search-group {
+        min-width: auto;
+      }
+
+      .search-group input {
+        min-width: auto;
+      }
+
+      .feedback-card {
+        padding: 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <nav class="top-nav">
+    <div class="title">Complaint Management System</div>
+    <div class="user-info">
+      <span class="user-name" id="userName">Loading...</span>
+      <button id="logoutBtn" class="logout-btn">Logout</button>
+    </div>
+  </nav>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h3>Faculty Panel</h3>
+    </div>
+    <ul class="sidebar-nav">
+      <li><a href="/project2/frontend/faculty/dashboard.html"><span class="icon">🏠</span> Dashboard</a></li>
+      <li><a href="/project2/frontend/faculty/complaints.html"><span class="icon">📋</span> Assigned Complaints</a></li>
+      <li><a href="/project2/frontend/faculty/feedback.html" class="active"><span class="icon">⭐</span> View Feedback</a></li>
+    </ul>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Page Header -->
+    <header class="page-header">
+      <h1>Student Feedback</h1>
+      <p>View feedback submitted by students about your courses</p>
+    </header>
+
+    <!-- Filters Section -->
+    <section class="filters-section">
+      <div class="filter-group">
+        <label for="filterRating">Filter by Rating:</label>
+        <select id="filterRating">
+          <option value="">All Ratings</option>
+          <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+          <option value="4">⭐⭐⭐⭐ Good</option>
+          <option value="3">⭐⭐⭐ Average</option>
+          <option value="2">⭐⭐ Poor</option>
+          <option value="1">⭐ Very Poor</option>
+        </select>
+      </div>
+      <div class="search-group">
+        <label for="searchInput">Search Feedback:</label>
+        <input type="text" id="searchInput" placeholder="Search by course, student, or comment..." />
+      </div>
+    </section>
+
+    <!-- Feedback History Section -->
+    <section class="feedback-history section">
+      <div class="section-header">
+        <h2>Recent Feedback</h2>
+      </div>
+      <div id="feedbackContainer" class="feedback-grid">
+        <!-- Feedback cards will be dynamically loaded here -->
+      </div>
+      <div id="emptyState" class="feedback-empty" style="display: none;">
+        <div class="icon">📝</div>
+        <h3>No feedback yet</h3>
+        <p>Students haven't submitted feedback for your courses yet.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script src="/project2/assets/main.js"></script>
+  <script>
+    ensureAuthOrRedirect('faculty');
+    loadFacultyProfile();
+    loadFacultyFeedback();
+
+    // Load faculty feedback
+    async function loadFacultyFeedback(){
+      const res = await fetch(`${API.feedback}?action=list`);
+      const j = await res.json();
+      if (!j.ok) return;
+      allFeedback = j.data.feedback;
+      renderFacultyFeedback(allFeedback);
+    }
+
+    // Render feedback for faculty view
+    function renderFacultyFeedback(feedback){
+      const container = document.getElementById('feedbackContainer');
+      const emptyState = document.getElementById('emptyState');
+      if (!container) return;
+
+      container.innerHTML = '';
+
+      if (feedback.length === 0) {
+        emptyState.style.display = 'block';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+
+      const ratingMap = {5: 'Excellent', 4: 'Good', 3: 'Average', 2: 'Poor', 1: 'Very Poor'};
+      const ratingColors = {5: '#10b981', 4: '#3b82f6', 3: '#f59e0b', 2: '#f97316', 1: '#ef4444'};
+
+      feedback.forEach(f=>{
+        const card = document.createElement('article');
+        card.className = 'feedback-card';
+
+        // Generate star rating
+        const stars = Array.from({length: 5}, (_, i) => {
+          const starClass = i < f.rating ? 'star' : 'star empty';
+          return `<span class="${starClass}">⭐</span>`;
+        }).join('');
+
+        card.innerHTML = `
+          <div class="feedback-card-header">
+            <div>
+              <div class="feedback-course">${f.course}</div>
+              <div class="feedback-rating">
+                <div class="rating-stars">${stars}</div>
+                <span class="rating-label" style="color: ${ratingColors[f.rating]}">${ratingMap[f.rating]}</span>
+              </div>
+            </div>
+          </div>
+          ${f.comment ? `<div class="feedback-comment">"${f.comment}"</div>` : ''}
+          <div class="feedback-student">From: ${f.student_name || 'Anonymous Student'}</div>
+          <div class="feedback-date">${new Date(f.created_at).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+          })}</div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    // Filter feedback function
+    function filterFeedback(){
+      const ratingFilter = document.getElementById('filterRating').value;
+      const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+      let filtered = allFeedback.filter(f => {
+        const matchesRating = !ratingFilter || f.rating == ratingFilter;
+        const matchesSearch = !searchTerm ||
+          f.course.toLowerCase().includes(searchTerm) ||
+          (f.student_name && f.student_name.toLowerCase().includes(searchTerm)) ||
+          (f.comment && f.comment.toLowerCase().includes(searchTerm));
+        return matchesRating && matchesSearch;
+      });
+
+      renderFacultyFeedback(filtered);
+    }
+
+    // Add event listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      const filterRating = document.getElementById('filterRating');
+      const searchInput = document.getElementById('searchInput');
+
+      if (filterRating) filterRating.addEventListener('change', filterFeedback);
+      if (searchInput) searchInput.addEventListener('input', filterFeedback);
+    });
+  </script>
+</body>
+</html>

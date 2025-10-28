@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Users - Complaint Management System</title>
+  <link rel="stylesheet" href="/project2/assets/dashboard.css" />
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <nav class="top-nav">
+    <div class="title">Complaint Management System</div>
+    <div class="user-info">
+      <span class="user-name" id="userName">Loading...</span>
+      <button id="logoutBtn" class="logout-btn">Logout</button>
+    </div>
+  </nav>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h3>Admin Panel</h3>
+    </div>
+    <nav class="sidebar-nav">
+      <ul>
+        <li><a href="/project2/frontend/admin/dashboard.html"><span class="icon">📊</span> Dashboard</a></li>
+        <li><a href="/project2/frontend/admin/all-complaints.html"><span class="icon">📝</span> All Complaints</a></li>
+        <li><a href="/project2/frontend/admin/analytics.html"><span class="icon">📊</span> Analytics</a></li>
+        <li><a href="/project2/frontend/admin/manage-users.html" class="active"><span class="icon">👥</span> Manage Users</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="page-header">
+      <h1>Manage Users</h1>
+      <p>Add, edit, and manage faculty and student accounts</p>
+    </div>
+
+    <!-- User Statistics -->
+    <section class="stats-cards">
+      <div class="stat-card">
+        <div class="icon">👨‍🎓</div>
+        <h3 id="totalStudents">0</h3>
+        <p>Total Students</p>
+      </div>
+      <div class="stat-card">
+        <div class="icon">👨‍🏫</div>
+        <h3 id="totalFaculty">0</h3>
+        <p>Total Faculty</p>
+      </div>
+      <div class="stat-card">
+        <div class="icon">👑</div>
+        <h3 id="totalAdmins">0</h3>
+        <p>Total Admins</p>
+      </div>
+    </section>
+
+    <!-- Add User Button -->
+    <div class="section">
+      <button id="addUserBtn" class="toggle-btn">
+        <span class="icon">➕</span>
+        Add New User
+      </button>
+    </div>
+
+    <!-- Users Table -->
+    <section class="section">
+      <div class="section-header">
+        <h2>All Users</h2>
+      </div>
+      <div class="filters-section">
+        <div class="filter-group">
+          <label for="filterRole">Role:</label>
+          <select id="filterRole">
+            <option value="">All Roles</option>
+            <option value="student">Students</option>
+            <option value="faculty">Faculty</option>
+            <option value="admin">Admins</option>
+          </select>
+        </div>
+        <div class="search-group">
+          <input type="text" id="searchInput" placeholder="Search users..." />
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table id="usersTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Department</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Sample data for design -->
+            <tr>
+              <td>1</td>
+              <td>John Doe</td>
+              <td>john.doe@example.com</td>
+              <td>Student</td>
+              <td>Computer Science</td>
+              <td><span class="status active">Active</span></td>
+              <td><button class="action-btn">Edit</button></td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>Dr. Smith</td>
+              <td>smith@example.com</td>
+              <td>Faculty</td>
+              <td>Mathematics</td>
+              <td><span class="status active">Active</span></td>
+              <td><button class="action-btn">Edit</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Add/Edit User Modal -->
+    <div id="userModal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="modalTitle">Add New User</h3>
+          <button class="close-btn">&times;</button>
+        </div>
+        <form id="userForm">
+          <input type="hidden" id="userId" name="id" />
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="userRole">Role *</label>
+              <select id="userRole" name="role" required>
+                <option value="">Select Role</option>
+                <option value="student">Student</option>
+                <option value="faculty">Faculty</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="userName">Full Name *</label>
+              <input type="text" id="userName" name="name" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="userEmail">Email *</label>
+            <input type="email" id="userEmail" name="email" required />
+          </div>
+
+          <div id="studentFields" class="role-fields hidden">
+            <h4>Student Information</h4>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="rollNo">Roll Number *</label>
+                <input type="text" id="rollNo" name="roll_no" />
+              </div>
+              <div class="form-group">
+                <label for="studentDept">Department *</label>
+                <input type="text" id="studentDept" name="student_department" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="yearLevel">Year Level *</label>
+              <input type="text" id="yearLevel" name="year_level" />
+            </div>
+          </div>
+
+          <div id="facultyFields" class="role-fields hidden">
+            <h4>Faculty Information</h4>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="employeeNo">Employee Number *</label>
+                <input type="text" id="employeeNo" name="employee_no" />
+              </div>
+              <div class="form-group">
+                <label for="facultyDept">Department *</label>
+                <input type="text" id="facultyDept" name="faculty_department" />
+              </div>
+            </div>
+          </div>
+
+          <div id="passwordFields">
+            <div class="form-group">
+              <label for="userPassword">Password *</label>
+              <input type="password" id="userPassword" name="password" required />
+            </div>
+          </div>
+
+          <button type="submit" class="submit-btn">Save User</button>
+        </form>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script src="/project2/assets/main.js"></script>
+  <script>
+    ensureAuthOrRedirect('admin');
+    loadAdminProfile();
+
+    // Load users data
+    async function loadUsers(){
+      // This would need new backend endpoints for user management
+      // For now, showing placeholder functionality
+      console.log('Loading users...');
+      // Placeholder data
+      const users = [
+        {id: 1, name: 'John Doe', email: 'john@example.com', role: 'student', department: 'CS', status: 'active'},
+        {id: 2, name: 'Dr. Smith', email: 'smith@example.com', role: 'faculty', department: 'Math', status: 'active'}
+      ];
+      renderUsers(users);
+      updateUserStats(users);
+    }
+
+    function renderUsers(users){
+      const tbody = document.querySelector('#usersTable tbody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      users.forEach(user => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${user.id}</td>
+          <td>${user.name}</td>
+          <td>${user.email}</td>
+          <td>${user.role.charAt(0).toUpperCase() + user.role.slice(1)}</td>
+          <td>${user.department || 'N/A'}</td>
+          <td><span class="status ${user.status}">${user.status.charAt(0).toUpperCase() + user.status.slice(1)}</span></td>
+          <td><button class="action-btn" onclick="editUser(${user.id})">Edit</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function updateUserStats(users){
+      const students = users.filter(u => u.role === 'student').length;
+      const faculty = users.filter(u => u.role === 'faculty').length;
+      const admins = users.filter(u => u.role === 'admin').length;
+
+      document.getElementById('totalStudents').innerText = students;
+      document.getElementById('totalFaculty').innerText = faculty;
+      document.getElementById('totalAdmins').innerText = admins;
+    }
+
+    // Modal functions
+    function openUserModal(){
+      document.getElementById('modalTitle').innerText = 'Add New User';
+      document.getElementById('userForm').reset();
+      document.getElementById('userId').value = '';
+      document.getElementById('passwordFields').style.display = 'block';
+      document.getElementById('userModal').classList.remove('hidden');
+      toggleRoleFields();
+    }
+
+    function editUser(userId){
+      // This would load user data from backend
+      document.getElementById('modalTitle').innerText = 'Edit User';
+      document.getElementById('userId').value = userId;
+      document.getElementById('passwordFields').style.display = 'none'; // Don't show password on edit
+      document.getElementById('userModal').classList.remove('hidden');
+      // Load user data here
+    }
+
+    function closeModal(){
+      document.getElementById('userModal').classList.add('hidden');
+    }
+
+    function toggleRoleFields(){
+      const role = document.getElementById('userRole').value;
+      document.getElementById('studentFields').classList.toggle('hidden', role !== 'student');
+      document.getElementById('facultyFields').classList.toggle('hidden', role !== 'faculty');
+    }
+
+    // Form submission
+    document.getElementById('userForm').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const formData = new FormData(e.target);
+
+      // Convert to JSON for backend
+      const data = {};
+      for (let [key, value] of formData.entries()) {
+        data[key] = value;
+      }
+
+      // This would call a backend endpoint for user management
+      console.log('Saving user:', data);
+      toast('User management feature coming soon', true);
+
+      closeModal();
+      loadUsers();
+    });
+
+    // Event listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      loadUsers();
+
+      document.getElementById('addUserBtn').addEventListener('click', openUserModal);
+      document.querySelector('.close-btn').addEventListener('click', closeModal);
+      document.getElementById('userModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeModal();
+      });
+      document.getElementById('userRole').addEventListener('change', toggleRoleFields);
+
+      // Filter functionality
+      document.getElementById('filterRole').addEventListener('change', filterUsers);
+      document.getElementById('searchInput').addEventListener('input', filterUsers);
+    });
+
+    function filterUsers(){
+      const roleFilter = document.getElementById('filterRole').value;
+      const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+      // This would filter the users array
+      console.log('Filtering users:', roleFilter, searchTerm);
+    }
+  </script>
+
+  <style>
+    .role-fields {
+      margin-top: 1.5rem;
+      padding: 1.5rem;
+      background: #f8fafc;
+      border-radius: var(--border-radius);
+      border: 1px solid #e2e8f0;
+    }
+
+    .role-fields h4 {
+      margin-bottom: 1rem;
+      color: var(--text-primary);
+      font-size: 1rem;
+    }
+
+    .role-fields.hidden {
+      display: none;
+    }
+  </style>
+</body>
+</html>

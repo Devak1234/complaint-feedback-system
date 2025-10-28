@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assigned Complaints - Complaint Management System</title>
+  <link rel="stylesheet" href="/project2/assets/dashboard.css" />
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <nav class="top-nav">
+    <div class="title">Complaint Management System</div>
+    <div class="user-info">
+      <span class="user-name" id="userName">Loading...</span>
+      <button id="logoutBtn" class="logout-btn">Logout</button>
+    </div>
+  </nav>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h3>Faculty Panel</h3>
+    </div>
+    <nav class="sidebar-nav">
+      <ul>
+        <li><a href="/project2/frontend/faculty/dashboard.html"><span class="icon">📊</span> Dashboard</a></li>
+        <li><a href="/project2/frontend/faculty/complaints.html" class="active"><span class="icon">📝</span> Assigned Complaints</a></li>
+        <li><a href="/project2/frontend/faculty/feedback.html"><span class="icon">💬</span> View Feedback</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="page-header">
+      <h1>Assigned Complaints</h1>
+      <p>Manage and respond to complaints assigned to you</p>
+    </div>
+
+    <div class="filters-section">
+      <div class="filter-group">
+        <label for="filterStatus">Status:</label>
+        <select id="filterStatus">
+          <option value="">All</option>
+          <option value="Pending">Pending</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Resolved">Resolved</option>
+        </select>
+      </div>
+      <div class="search-group">
+        <input type="text" id="searchInput" placeholder="Search complaints..." />
+      </div>
+    </div>
+
+    <div class="complaints-section">
+      <div class="table-container">
+        <table id="complaintsTable">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Sample data for design -->
+            <tr>
+              <td>John Doe</td>
+              <td>Lecture Hall AC Not Working</td>
+              <td>Infrastructure</td>
+              <td><span class="status pending">Pending</span></td>
+              <td>2023-10-01</td>
+              <td><button class="action-btn">Update</button></td>
+            </tr>
+            <tr>
+              <td>Jane Smith</td>
+              <td>Library Book Issue</td>
+              <td>Academic</td>
+              <td><span class="status resolved">Resolved</span></td>
+              <td>2023-09-15</td>
+              <td><button class="action-btn">Update</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Update Status Modal -->
+    <div id="updateModal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Update Complaint Status</h3>
+          <button class="close-btn">&times;</button>
+        </div>
+        <form id="updateForm">
+          <input type="hidden" id="complaintId" name="id" />
+          <div class="form-group">
+            <label for="updateStatus">Status:</label>
+            <select id="updateStatus" name="status" required>
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="updateNote">Response Note:</label>
+            <textarea id="updateNote" name="note" rows="4" placeholder="Add your response..."></textarea>
+          </div>
+          <button type="submit" class="submit-btn">Update Status</button>
+        </form>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script src="/project2/assets/main.js"></script>
+  <script>
+    ensureAuthOrRedirect('faculty');
+    loadFacultyProfile();
+
+    // Load assigned complaints
+    async function loadAssignedComplaints(){
+      const res = await fetch(`${API.complaints}?action=assigned`);
+      const j = await res.json();
+      if (!j.ok) return;
+      allComplaints = j.data.complaints;
+      renderComplaints(allComplaints);
+    }
+
+    // Render complaints with faculty actions
+    function renderComplaints(complaints){
+      const tbody = document.querySelector('#complaintsTable tbody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      complaints.forEach(c=>{
+        const tr = document.createElement('tr');
+        const statusClass = c.status === 'Resolved' ? 'resolved' : (c.status === 'In Progress' ? 'in-progress' : 'pending');
+        tr.innerHTML = `
+          <td>${c.student_name || 'Anonymous'}</td>
+          <td>${c.title}</td>
+          <td>${c.category}</td>
+          <td><span class="status ${statusClass}">${c.status}</span></td>
+          <td>${new Date(c.created_at).toLocaleDateString()}</td>
+          <td><button class="action-btn" onclick="openUpdateModal(${c.id})">Update</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Modal functions
+    function openUpdateModal(complaintId){
+      document.getElementById('complaintId').value = complaintId;
+      document.getElementById('updateModal').classList.remove('hidden');
+    }
+
+    function closeModal(){
+      document.getElementById('updateModal').classList.add('hidden');
+    }
+
+    // Update complaint
+    document.getElementById('updateForm').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const res = await fetch(`${API.complaints}?action=update`, {
+        method: 'POST',
+        body: formData
+      });
+      const j = await res.json();
+      if (j.ok) {
+        toast('Complaint updated successfully');
+        closeModal();
+        loadAssignedComplaints();
+      } else {
+        toast(j.message || 'Update failed', true);
+      }
+    });
+
+    // Event listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      loadAssignedComplaints();
+
+      document.querySelector('.close-btn').addEventListener('click', closeModal);
+      document.getElementById('updateModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeModal();
+      });
+
+      // Filter functionality
+      document.getElementById('filterStatus').addEventListener('change', filterComplaints);
+      document.getElementById('searchInput').addEventListener('input', filterComplaints);
+    });
+
+    function filterComplaints(){
+      const statusFilter = document.getElementById('filterStatus').value;
+      const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+      let filtered = allComplaints.filter(c => {
+        const matchesStatus = !statusFilter || c.status === statusFilter;
+        const matchesSearch = !searchTerm || c.title.toLowerCase().includes(searchTerm) || c.student_name.toLowerCase().includes(searchTerm);
+        return matchesStatus && matchesSearch;
+      });
+
+      renderComplaints(filtered);
+    }
+  </script>
+</body>
+</html>
